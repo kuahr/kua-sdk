@@ -61,6 +61,26 @@ def test_list_payroll_runs_sends_api_key():
     assert seen["url"] == "https://api.kuahr.com/v1/payroll/runs"
 
 
+def test_list_managed_test_tenant_payroll_uses_the_bound_key():
+    tenant_id = "de59a7d4-d2c9-4621-a30e-88c7d5201f03"
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, request.url.path, request.headers.get("X-Api-Key")))
+        return httpx.Response(
+            200,
+            json=[{
+                "id": "test-run-1", "year": 2026, "month": 12, "status": "Draft",
+                "currencyIsoCode": "XOF", "hrApprovedAt": None, "disbursementCompletedAt": None,
+            }],
+        )
+
+    kua = _client(handler)
+    runs = kua.payroll_runs.list_for_managed_test_tenant(tenant_id)
+    assert calls == [("GET", f"/v1/platform/test-tenants/{tenant_id}/payroll/runs", "kua_test_abc")]
+    assert runs[0].currency_iso_code == "XOF"
+
+
 def test_error_maps_to_kuaerror():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(403, json={"code": "INSUFFICIENT_SCOPE", "message": "missing scope"})

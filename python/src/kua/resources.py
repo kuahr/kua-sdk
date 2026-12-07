@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import List, Optional
+from urllib.parse import quote
 
 from ._http import _Transport
 from .models import (
@@ -40,6 +41,12 @@ class PayrollRuns:
     def list(self) -> List[PayrollRunSummary]:
         """List this key's Live/Test payroll runs; requires ``payroll:read``."""
         data = self._t.request("GET", "/v1/payroll/runs")
+        return [PayrollRunSummary.from_json(r) for r in data]
+
+    def list_for_managed_test_tenant(self, tenant_id: str) -> List[PayrollRunSummary]:
+        """List payroll runs for the Test tenant bound to this key."""
+        tenant = quote(tenant_id, safe="")
+        data = self._t.request("GET", f"/v1/platform/test-tenants/{tenant}/payroll/runs")
         return [PayrollRunSummary.from_json(r) for r in data]
 
     def create(
