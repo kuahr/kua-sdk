@@ -17,6 +17,14 @@ export class PayrollRuns {
     });
   }
 
+  /** List payroll runs for the Test tenant bound to this key. */
+  listForManagedTestTenant(tenantId: string, opts?: RequestOptions): Promise<PayrollRunSummary[]> {
+    const tenant = encodeURIComponent(tenantId);
+    return this.http.request<PayrollRunSummary[]>("GET", `/v1/platform/test-tenants/${tenant}/payroll/runs`, {
+      signal: opts?.signal,
+    });
+  }
+
   /**
    * Create a draft payroll run for the given month from the current roster.
    * Requires the `payroll:write` scope.

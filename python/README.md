@@ -40,6 +40,17 @@ Expected result: an array of this company's Test payroll runs, including `[]`.
 Both Test and Live keys use **https://api.kuahr.com**. The verified key selects
 the supported data partition and behaviour; the API address stays the same.
 
+### Managed Test tenant payroll
+
+When your Platform workspace has the managed Test tenant API, use a Test key issued for the selected tenant with the `managed-tenants:payroll:read` scope.
+
+```python
+print(kua.payroll_runs.list_for_managed_test_tenant(tenant_id))
+```
+
+The tenant's UUID comes from the Platform Test tenants list. This operation returns that tenant's Test payroll runs.
+
+
 ## Supported boundaries
 
 Employee creation and payroll draft/list operations support Test mode. Events,

@@ -53,6 +53,26 @@ test("client sends X-Api-Key and parses payroll runs", async () => {
   assert.equal(calls[0].init.headers["X-Api-Key"], "kua_test_abc");
 });
 
+test("payrollRuns lists a bound managed Test tenant through the versioned route", async () => {
+  const tenantId = "de59a7d4-d2c9-4621-a30e-88c7d5201f03";
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({ url, method: init.method, apiKey: init.headers["X-Api-Key"] });
+    return new Response(
+      JSON.stringify([{ id: "test-run-1", year: 2026, month: 12, status: "Draft", currencyIsoCode: "XOF", hrApprovedAt: null, disbursementCompletedAt: null }]),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  };
+  const kua = new Kua({ apiKey: "kua_test_abc", fetch: fakeFetch });
+  const runs = await kua.payrollRuns.listForManagedTestTenant(tenantId);
+  assert.deepEqual(calls, [{
+    url: `https://api.kuahr.com/v1/platform/test-tenants/${tenantId}/payroll/runs`,
+    method: "GET",
+    apiKey: "kua_test_abc",
+  }]);
+  assert.equal(runs[0].currencyIsoCode, "XOF");
+});
+
 test("client maps a non-2xx body to KuaError", async () => {
   const fakeFetch = async () =>
     new Response(JSON.stringify({ code: "INSUFFICIENT_SCOPE", message: "missing scope" }), {
